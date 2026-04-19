@@ -20,7 +20,7 @@ docker-build: $(PYTHON_TARBALL)
 		/bin/bash -c " \
 			set -e && \
 			yum groupinstall -y 'Development Tools' && \
-			yum install -y openssl-devel bzip2-devel libffi-devel \
+			yum install -y openssl-devel openssl11-devel bzip2-devel libffi-devel \
 			              zlib-devel xz-devel sqlite-devel rpm-build && \
 			make python && \
 			rpm -Uvh --force RPMS/x86_64/python312-embedded-$(PYTHON_VERSION)-1.amzn2.x86_64.rpm && \

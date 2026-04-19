@@ -11,7 +11,7 @@ License:        PSF-2.0
 Source0:        Python-%{version}.tgz
 
 BuildRequires:  gcc make
-BuildRequires:  openssl-devel bzip2-devel libffi-devel
+BuildRequires:  openssl11-devel bzip2-devel libffi-devel
 BuildRequires:  zlib-devel xz-devel sqlite-devel
 
 %description
@@ -22,6 +22,8 @@ Intended solely for use by the cassandra-medusa package.
 %setup -q -n Python-%{version}
 
 %build
+CFLAGS="-I/usr/include/openssl11" \
+LDFLAGS="-L/usr/lib64/openssl11 -Wl,-rpath,/usr/lib64/openssl11" \
 ./configure \
     --prefix=/opt/medusa/python312 \
     --enable-optimizations \
