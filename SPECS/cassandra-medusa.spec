@@ -1,6 +1,6 @@
 %{!?medusa_version: %global medusa_version 0.28.0}
 %global debug_package %{nil}
-%global __os_install_post %(echo '%{__os_install_post}' | sed -e 's|/usr/lib/rpm/brp-python-bytecompile[^ ]*||g')
+%global __os_install_post %(echo '%{__os_install_post}' | sed -e 's|/usr/lib/rpm/brp-python-bytecompile.*||g')
 
 Name:           cassandra-medusa
 Version:        %{medusa_version}

@@ -1,6 +1,6 @@
 %{!?python_version: %global python_version 3.12.10}
 %global debug_package %{nil}
-%global __os_install_post %(echo '%{__os_install_post}' | sed -e 's|/usr/lib/rpm/brp-python-bytecompile[^ ]*||g')
+%global __os_install_post %(echo '%{__os_install_post}' | sed -e 's|/usr/lib/rpm/brp-python-bytecompile.*||g')
 
 Name:           python312-embedded
 Version:        %{python_version}
