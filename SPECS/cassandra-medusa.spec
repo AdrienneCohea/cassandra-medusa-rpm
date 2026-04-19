@@ -9,7 +9,7 @@ Summary:        Cassandra backup tool with embedded Python 3.12 virtualenv
 License:        Apache-2.0
 
 # python312-embedded must be installed on the build machine before rpmbuild runs,
-# because %install invokes /opt/medusa/python312/bin/python3.12 directly.
+# because the install section invokes /opt/medusa/python312/bin/python3.12 directly.
 # The Makefile docker-build target handles this ordering automatically.
 Requires:       python312-embedded
 
