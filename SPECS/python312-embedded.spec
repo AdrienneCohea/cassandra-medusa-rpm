@@ -1,4 +1,5 @@
 %{!?python_version: %global python_version 3.12.10}
+%global debug_package %{nil}
 
 Name:           python312-embedded
 Version:        %{python_version}
@@ -34,5 +35,5 @@ make install DESTDIR=%{buildroot}
 /opt/medusa/python312/*
 
 %changelog
-* Sat Apr 19 2026 Build <build@localhost> - %{version}-1
+* Sun Apr 19 2026 Build <build@localhost> - %{version}-1
 - Initial package

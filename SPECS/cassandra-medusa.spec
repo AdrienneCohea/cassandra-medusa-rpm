@@ -1,4 +1,5 @@
 %{!?medusa_version: %global medusa_version 0.28.0}
+%global debug_package %{nil}
 
 Name:           cassandra-medusa
 Version:        %{medusa_version}
@@ -50,5 +51,5 @@ ln -sf /opt/medusa/bin/medusa %{buildroot}/usr/bin/medusa
 /usr/bin/medusa
 
 %changelog
-* Sat Apr 19 2026 Build <build@localhost> - %{version}-1
+* Sun Apr 19 2026 Build <build@localhost> - %{version}-1
 - Initial package
