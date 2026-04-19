@@ -1,6 +1,7 @@
-%{!?medusa_version: %global medusa_version 0.28.0}
+%{!?medusa_version: %global medusa_version 0.27.1}
 %global debug_package %{nil}
 %global __os_install_post %(echo '%{__os_install_post}' | sed -e 's|/usr/lib/rpm/brp-python-bytecompile.*||g')
+%global __requires_exclude_from ^/opt/medusa/lib/python3\.12/site-packages/.*$
 
 Name:           cassandra-medusa
 Version:        %{medusa_version}
@@ -31,25 +32,27 @@ Provides /usr/bin/medusa as a symlink into the virtualenv.
 %{buildroot}/opt/medusa/bin/pip install --upgrade pip
 %{buildroot}/opt/medusa/bin/pip install 'cassandra-medusa[S3]==%{version}'
 
-# 3. Rewrite shebangs: strip the buildroot prefix so scripts work at /opt/medusa/bin/.
-#    venv writes shebangs as #!/<buildroot>/opt/medusa/bin/python — remove the buildroot prefix.
+# 3. Strip buildroot prefix from all files in bin/ (shebangs, activate scripts, etc).
 find %{buildroot}/opt/medusa/bin -maxdepth 1 -type f \
-    -exec sed -i "s|^#!%{buildroot}||" {} \;
+    -exec sed -i "s|%{buildroot}||g" {} \;
 
 # 4. Fix pyvenv.cfg if it contains the buildroot path (it usually doesn't, but be safe).
 sed -i "s|%{buildroot}||g" %{buildroot}/opt/medusa/pyvenv.cfg
 
-# 5. Create /usr/bin/medusa symlink.
+# 5. Create /usr/bin symlinks.
 mkdir -p %{buildroot}/usr/bin
 ln -sf /opt/medusa/bin/medusa %{buildroot}/usr/bin/medusa
+ln -sf /opt/medusa/bin/medusa-wrapper %{buildroot}/usr/bin/medusa-wrapper
 
 %files
 %dir /opt/medusa
 /opt/medusa/bin
 /opt/medusa/lib
+/opt/medusa/lib64
 /opt/medusa/include
 /opt/medusa/pyvenv.cfg
 /usr/bin/medusa
+/usr/bin/medusa-wrapper
 
 %changelog
 * Sun Apr 19 2026 Build <build@localhost> - %{version}-1

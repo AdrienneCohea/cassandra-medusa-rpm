@@ -1,6 +1,6 @@
 TOPDIR         := $(shell pwd)
 PYTHON_VERSION := 3.12.10
-MEDUSA_VERSION := 0.28.0
+MEDUSA_VERSION := 0.27.1
 DOCKER_IMAGE   := amazonlinux:2
 
 PYTHON_RPM     := RPMS/x86_64/python312-embedded-$(PYTHON_VERSION)-1.amzn2.x86_64.rpm
@@ -20,9 +20,9 @@ docker-build: $(PYTHON_TARBALL)
 		/bin/bash -c " \
 			set -e && \
 			yum groupinstall -y 'Development Tools' && \
-			yum install -y openssl-devel openssl11-devel bzip2-devel libffi-devel \
+			yum install -y openssl11-devel bzip2-devel libffi-devel \
 			              zlib-devel xz-devel sqlite-devel rpm-build && \
-			make python && \
+			[ -f RPMS/x86_64/python312-embedded-$(PYTHON_VERSION)-1.amzn2.x86_64.rpm ] || make python && \
 			rpm -Uvh --force RPMS/x86_64/python312-embedded-$(PYTHON_VERSION)-1.amzn2.x86_64.rpm && \
 			make medusa"
 
@@ -33,6 +33,7 @@ docker-test:
 		$(DOCKER_IMAGE) \
 		/bin/bash -c " \
 			set -e && \
+			yum install -y openssl11-libs && \
 			rpm -ivh /rpms/x86_64/python312-embedded-$(PYTHON_VERSION)-1.amzn2.x86_64.rpm \
 			         /rpms/x86_64/cassandra-medusa-$(MEDUSA_VERSION)-1.amzn2.x86_64.rpm && \
 			echo '--- medusa version ---' && \
