@@ -1,0 +1,54 @@
+%{!?medusa_version: %global medusa_version 0.28.0}
+
+Name:           cassandra-medusa
+Version:        %{medusa_version}
+Release:        1%{?dist}
+Summary:        Cassandra backup tool with embedded Python 3.12 virtualenv
+License:        Apache-2.0
+
+# python312-embedded must be installed on the build machine before rpmbuild runs,
+# because %install invokes /opt/medusa/python312/bin/python3.12 directly.
+# The Makefile docker-build target handles this ordering automatically.
+Requires:       python312-embedded
+
+%description
+cassandra-medusa[S3] installed in a Python 3.12 virtualenv at /opt/medusa/.
+Provides /usr/bin/medusa as a symlink into the virtualenv.
+
+%prep
+# No sources — pip fetches cassandra-medusa from PyPI at build time.
+
+%build
+# No compilation — pip handles everything in %%install.
+
+%install
+# 1. Create virtualenv using the embedded Python.
+/opt/medusa/python312/bin/python3.12 -m venv %{buildroot}/opt/medusa
+
+# 2. Upgrade pip, then install cassandra-medusa[S3].
+%{buildroot}/opt/medusa/bin/pip install --upgrade pip
+%{buildroot}/opt/medusa/bin/pip install 'cassandra-medusa[S3]==%{version}'
+
+# 3. Rewrite shebangs: strip the buildroot prefix so scripts work at /opt/medusa/bin/.
+#    venv writes shebangs as #!/<buildroot>/opt/medusa/bin/python — remove the buildroot prefix.
+find %{buildroot}/opt/medusa/bin -maxdepth 1 -type f \
+    -exec sed -i "s|^#!%{buildroot}||" {} \;
+
+# 4. Fix pyvenv.cfg if it contains the buildroot path (it usually doesn't, but be safe).
+sed -i "s|%{buildroot}||g" %{buildroot}/opt/medusa/pyvenv.cfg
+
+# 5. Create /usr/bin/medusa symlink.
+mkdir -p %{buildroot}/usr/bin
+ln -sf /opt/medusa/bin/medusa %{buildroot}/usr/bin/medusa
+
+%files
+%dir /opt/medusa
+/opt/medusa/bin
+/opt/medusa/lib
+/opt/medusa/include
+/opt/medusa/pyvenv.cfg
+/usr/bin/medusa
+
+%changelog
+* Sat Apr 19 2026 Build <build@localhost> - %{version}-1
+- Initial package
