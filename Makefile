@@ -72,4 +72,8 @@ upload:
 	aws s3 cp $(MEDUSA_RPM) $(S3_BUCKET)/
 
 clean:
-	rm -rf BUILD BUILDROOT RPMS SRPMS
+	docker run --rm \
+		-v $(TOPDIR):/build \
+		-w /build \
+		$(DOCKER_IMAGE) \
+		rm -rf BUILD BUILDROOT RPMS SRPMS

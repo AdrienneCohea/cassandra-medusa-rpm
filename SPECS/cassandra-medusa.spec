@@ -13,6 +13,7 @@ License:        Apache-2.0
 # because the install section invokes /opt/medusa/python312/bin/python3.12 directly.
 # The Makefile docker-build target handles this ordering automatically.
 Requires:       python312-embedded
+Requires:       openssl11-libs
 
 %description
 cassandra-medusa[S3] installed in a Python 3.12 virtualenv at /opt/medusa/.
